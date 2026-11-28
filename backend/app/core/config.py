@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     # edge detail for a trustworthy breed classification.
     BLUR_THRESHOLD: float = 250.0
     AUTH_ALLOW_MOCK: bool = False
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.5-flash"
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = "gpt-4o-mini"
     LIVESTOCK_GATE_ENABLED: bool = True

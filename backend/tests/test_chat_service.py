@@ -13,33 +13,22 @@ def test_chat_service_falls_back_without_key():
     assert "Gir" in response
 
 
-class _FakeMessage:
-    content = "Use clean water, balanced fodder, and call a vet for urgent symptoms."
+class _FakeGeminiResult:
+    text = "Use clean water, balanced fodder, and call a vet for urgent symptoms."
 
 
-class _FakeChoice:
-    message = _FakeMessage()
+class _FakeGeminiChat:
+    def send_message(self, prompt):
+        return _FakeGeminiResult()
 
 
-class _FakeResponse:
-    choices = [_FakeChoice()]
+class _FakeGeminiClient:
+    def start_chat(self, history=None):
+        return _FakeGeminiChat()
 
 
-class _FakeCompletions:
-    def create(self, **kwargs):
-        return _FakeResponse()
-
-
-class _FakeChat:
-    completions = _FakeCompletions()
-
-
-class _FakeClient:
-    chat = _FakeChat()
-
-
-def test_chat_service_returns_mocked_openai_response():
-    service = ChatService(client=_FakeClient(), api_key="test")
+def test_chat_service_returns_mocked_gemini_response():
+    service = ChatService(client=_FakeGeminiClient(), api_key="test")
 
     response, source = answer_with_fallback(
         text="care advice",
@@ -48,5 +37,5 @@ def test_chat_service_returns_mocked_openai_response():
         service=service,
     )
 
-    assert source == "openai"
+    assert source == "gemini"
     assert "balanced fodder" in response

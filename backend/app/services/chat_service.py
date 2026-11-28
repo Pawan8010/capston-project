@@ -1,8 +1,25 @@
 import logging
 import os
+from pathlib import Path
 from typing import Any
 
 from app.services.breed_info import BREED_INFO, get_breed_info
+
+BACKEND_ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
+
+
+def _load_backend_env() -> None:
+    if not BACKEND_ENV_PATH.exists():
+        return
+    for raw_line in BACKEND_ENV_PATH.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_backend_env()
 
 logger = logging.getLogger(__name__)
 
@@ -36,9 +53,13 @@ def rule_based_response(text: str, language: str = "en", breed: str | None = Non
 
 class ChatService:
     def __init__(self, client: Any | None = None, api_key: str | None = None, model: str | None = None):
-        self.api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
-        self.model = model or os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
-        
+        self.api_key = api_key if api_key is not None else (os.getenv("GEMINI_API_KEY") or os.getenv("OPENAI_API_KEY") or "")
+        self.model = model or (os.getenv("GEMINI_MODEL") or os.getenv("OPENAI_MODEL") or "gemini-2.5-flash")
+
+        if client is not None:
+            self.client = client
+            return
+
         if self.api_key:
             try:
                 import google.generativeai as genai
